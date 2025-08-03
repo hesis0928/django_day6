@@ -1,49 +1,40 @@
 {% extends 'base.html' %}
-<!-- cSpell:ignore 목록으로 돌아가기 -->
-{% block title %}To-Do 상세{% endblock %}
-{% block title %}To‑Do 상세 (CBV){% endblock %}
 {% block content %}
-  <h2>
-    {% if user.is_staff %}[{{ todo.user.username }}] {% endif %}{{ todo.title }}
-  </h2>
-  <hr />
-  <h1>
-    {% if user.is_staff %}[{{ object.user.username }}] {% endif %}{{ object.title }}
-  </h1>
+<div class="container py-4">
+  <h1>{{ todo.title }}</h1>
+  <p>{{ todo.description }}</p>
+  <p><small>기간: {{ todo.start_date }} ~ {{ todo.end_date }}</small></p>
+  <a href="{% url 'cbv:cbv_todo_update' todo.pk %}" class="btn btn-warning btn-sm">수정</a>
+  <a href="{% url 'cbv:cbv_todo_delete' todo.pk %}" class="btn btn-danger btn-sm">삭제</a>
+
   <hr>
-  <p><strong>설명:</strong> {{ object.description }}</p>
-  <p><strong>시작일:</strong> {{ object.start_date }}</p>
-  <p><strong>마감일:</strong> {{ object.end_date }}</p>
-  <p><strong>완료여부:</strong> {{ object.is_completed|yesno:"완료,미완료" }}</p>
-  <p><small>생성일: {{ object.created_at }}</small></p>
-  <p><small>수정일: {{ object.modified_at }}</small></p>
 
-  <div>
-    <p><strong>설명:</strong> {{ todo.description }}</p>
-    <p><strong>시작일:</strong> {{ todo.start_date }}</p>
-    <p><strong>마감일:</strong> {{ todo.end_date }}</p>
-    <p><strong>완료 여부:</strong> {{ todo.is_completed|yesno:"완료,미완료" }}</p>
-    <p><small>생성일: {{ todo.created_at }}</small></p>
-  </div>
+  <h4>댓글 쓰기</h4>
+  <form method="post" action="{% url 'cbv:comment_create' todo.pk %}">
+    {% csrf_token %}
+    {{ comment_form.as_p }}
+    <button class="btn btn-primary btn-sm" type="submit">댓글 등록</button>
+  </form>
 
-  <div>
-    <a href="{% url 'todo:update' todo.pk %}">수정</a>
-    |
-    <form method="post"
-          action="{% url 'todo:delete' todo.pk %}"
-          style="display:inline;">
-  <p>
-    <a href="{% url 'cbv:cbv_todo_update' object.pk %}">수정</a> |
-    <form method="post" action="{% url 'cbv:cbv_todo_delete' object.pk %}" style="display:inline;">
-      {% csrf_token %}
-      <button type="submit">삭제</button>
-    </form>
-  </div>
-  </p>
+  <hr id="comments">
+  <h4>댓글 ({{ todo.comments.count }})</h4>
 
-  <div>
-    <!-- spellcheck 속성도 추가해 IDE 기본 스펠체크까지 차단 -->
-    <a href="{% url 'todo:list' %}" spellcheck="false">목록으로 돌아가기</a>
+  {% for comment in comment_page_obj %}
+  <div class="border rounded p-2 mb-3">
+    <strong>{{ comment.user.username }}</strong>
+    <small class="text-muted">{{ comment.created_at }}</small>
+    <p>{{ comment.message }}</p>
+    {% if user.is_staff or comment.user == user %}
+      <a href="{% url 'cbv:comment_update' comment.pk %}?next=#comments"
+         class="btn btn-outline-secondary btn-sm">수정</a>
+      <a href="{% url 'cbv:comment_delete' comment.pk %}?next=#comments"
+         class="btn btn-outline-danger btn-sm">삭제</a>
+    {% endif %}
   </div>
-  <p><a href="{% url 'cbv:cbv_todo_list' %}">목록으로 돌아가기</a></p>
+  {% empty %}
+    <p>등록된 댓글이 없습니다.</p>
+  {% endfor %}
+
+  {% include 'pagination.html' with page_obj=comment_page_obj %}
+</div>
 {% endblock %}

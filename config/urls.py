@@ -25,7 +25,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('users.urls')),  # 회원가입·로그인·로그아웃
     path('', include('todo.urls')),            # To-Do 앱을 루트로
-]
     path('accounts/signup/', signup, name='signup'),
     path('accounts/', include('django.contrib.auth.urls')),
     path('cbv/', include(('todo.urls', 'todo'), namespace='cbv')),
@@ -36,6 +35,5 @@ urlpatterns = [
     # Optional: 루트에 바로 리다이렉트 걸어주고 싶다면
     path('', RedirectView.as_view(pattern_name='cbv:cbv_todo_list', permanent=False)),
 ]
-
 
 

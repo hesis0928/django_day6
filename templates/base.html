@@ -1,38 +1,60 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
-<html>
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <title>{% block title %}My To-Do App{% endblock %}</title>
-  <title>{% block title %}My Site{% endblock %}</title>
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-ENjdO4Dr2bkBIFxQpeoR3G5TTKx1K/Y3oZ6iQmZ6YkP3eX3o5L5HgMXxB4XKoWeG"
+    crossorigin="anonymous"
+  >
+
+  <!-- 내가 만든 커스텀 CSS -->
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}">
 </head>
-<body>
-  <nav>
-    <a href="{% url 'login' %}">홈 로그인</a>
-    {% if user.is_authenticated %}
-      <a href="{% url 'todo:list' %}">내 To-Do</a>
-      <a href="{% url 'users:logout' %}">로그아웃</a>
-    {% else %}
-      <a href="{% url 'users:login' %}">로그인</a>
-      <a href="{% url 'users:signup' %}">회원가입</a>
-    {% endif %}
+
+<body class="bg-light">
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'cbv:cbv_todo_list' %}">🏠 Home</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto">
+          {% if user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link" href="#">
+                {{ user.username }} 님
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'logout' %}">로그아웃</a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'signup' %}">회원가입</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'login' %}">로그인</a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
   </nav>
-  <hr>
-  {% block content %}{% endblock %}
-      <!-- … -->
-    {% endif %}
-  </nav>
 
-  {% if user.is_authenticated %}
-  …
-{% else %}
-  <a href="{% url 'signup' %}">회원가입</a> |
-  <a href="{% url 'login' %}">로그인</a>
-{% endif %}
+  <main class="container">
+    {% block content %}
+    {% endblock %}
+  </main>
 
-  {# 여기가 가장 중요! #}
-  {% block content %}
-  {% endblock %}
-
+  <!-- Bootstrap 5 JS (CDN) -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+Yl5nI2Qp9K/ScFvJQwWFG2xIhmV8"
+    crossorigin="anonymous"
+  ></script>
 </body>
 </html>

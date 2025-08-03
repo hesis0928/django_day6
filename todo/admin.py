@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import Todo
+from .models import Comment
 
 @admin.register(Todo)
 class TodoAdmin(admin.ModelAdmin):
@@ -16,3 +17,9 @@ class TodoAdmin(admin.ModelAdmin):
         return obj.user.username
     user_username.short_description = '작성자'
     user_username.admin_order_field = 'user__username'
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ('todo', 'user', 'message', 'created_at')
+    list_filter  = ('created_at', 'user')
+    search_fields = ('message', 'user__username')
